@@ -26,7 +26,7 @@ const T = {
     privacy: 'Inga cookies, ingen spårning.', built: 'Byggd', nodata: 'Ingen data', riket: 'Riket', median: 'Median', rank: 'Rank',
     vsRiket: 'mot riket', clickPin: 'Klick: fäst för jämförelse', live: 'Live (Earth)', now: 'nu', yearsOf: 'år',
     bef: 'Befolkning', ark: 'Arbete & ekonomi', nar: 'Näringsliv', boe: 'Boende & välfärd',
-    loading: 'hämtar…', cached: 'cache', stale: 'äldre data', waiting: 'väntar', off: 'av', hazard: 'Varning', aurora: 'Norrsken',
+    loading: 'hämtar…', cached: 'cache', stale: 'äldre data', waiting: 'väntar', quota: 'dagsgräns nådd · åter', points: 'punkter', off: 'av', hazard: 'Varning', aurora: 'Norrsken',
     lv: ['Normal', 'Notis', 'Varning', 'Larm'], alerts: 'Hexagoner med status', here: 'Du är här', notSweden: 'utanför Sverige',
     maxPins: 'Max 4 regioner', lanOf: 'län', liveNoYear: 'Live-data visar nuläget', mean: 'medel',
   },
@@ -41,7 +41,7 @@ const T = {
     privacy: 'No cookies, no tracking.', built: 'Built', nodata: 'No data', riket: 'Sweden', median: 'Median', rank: 'Rank',
     vsRiket: 'vs Sweden', clickPin: 'Click: pin for comparison', live: 'Live (Earth)', now: 'now', yearsOf: 'years',
     bef: 'Population', ark: 'Labour & economy', nar: 'Business', boe: 'Housing & welfare',
-    loading: 'loading…', cached: 'cache', stale: 'older data', waiting: 'waiting', off: 'off', hazard: 'Alert', aurora: 'Aurora',
+    loading: 'loading…', cached: 'cache', stale: 'older data', waiting: 'waiting', quota: 'daily limit reached · back', points: 'points', off: 'off', hazard: 'Alert', aurora: 'Aurora',
     lv: ['Normal', 'Notice', 'Warning', 'Alert'], alerts: 'Hexagons with status', here: 'You are here', notSweden: 'outside Sweden',
     maxPins: 'Max 4 regions', lanOf: 'county', liveNoYear: 'Live data shows current conditions', mean: 'mean',
   },
@@ -56,7 +56,7 @@ const T = {
     privacy: '쿠키·추적 없음.', built: '빌드', nodata: '데이터 없음', riket: '스웨덴 전국', median: '중앙값', rank: '순위',
     vsRiket: '전국 대비', clickPin: '클릭: 비교용으로 고정', live: '실시간 (Earth)', now: '현재', yearsOf: '년',
     bef: '인구', ark: '경제·고용', nar: '산업·기업', boe: '주거·복지',
-    loading: '불러오는 중…', cached: '캐시', stale: '이전 데이터', waiting: '대기 중', off: '꺼짐', hazard: '경보', aurora: '오로라',
+    loading: '불러오는 중…', cached: '캐시', stale: '이전 데이터', waiting: '대기 중', quota: '일일 한도 초과 · 재개', points: '지점', off: '꺼짐', hazard: '경보', aurora: '오로라',
     lv: ['정상', '주의', '경고', '경보'], alerts: '상태 표시 육각형', here: '현재 위치', notSweden: '스웨덴 밖',
     maxPins: '최대 4개 지역', lanOf: '렌', liveNoYear: '실시간 데이터는 현재 상태입니다', mean: '평균',
   },
@@ -110,7 +110,7 @@ const st = {
   level: prefs.level || 2, ind: prefs.ind || 'income', cat: null, yi: D.years.length - 1,
   classing: prefs.classing || 'quantile', palette: prefs.palette || 'game', rank: 'top', badges: prefs.badges !== false,
   pins: [], focus: null, here: null, playing: null,
-  live: {}, liveLv: {}, src: {}, srcT: {}, srcTry: {}, liveBusy: false,
+  live: {}, liveLv: {}, src: {}, srcT: {}, srcTry: {}, srcBlock: {}, liveBusy: false,
 };
 st.cat = INDM[st.ind]?.cat || 'ark';
 const savePrefs = () => { try { localStorage.setItem(LS, JSON.stringify({ lang: st.lang, level: st.level, ind: st.ind, classing: st.classing, palette: st.palette, badges: st.badges })); } catch { /* private mode */ } };
@@ -371,7 +371,13 @@ function srcStatus(id, state, text = '') {
   if (state === 'loading') st.srcTry[id] = Date.now();
   if (state === 'ok') st.srcT[id] = Date.now();
   // A failed refresh keeps the previous values on the map: say so instead of a bare error.
-  if (state === 'err' && st.srcT[id]) {
+  if (state === 'err' && text && text.until) {
+    st.srcBlock[id] = text.until;
+    const hm = new Date(text.until).toTimeString().slice(0, 5);
+    text = () => `${t('quota')} ${hm}`;
+    if (st.srcT[id]) { const old = text, o = new Date(st.srcT[id]).toTimeString().slice(0, 5); text = () => `${old()} · ${t('stale')} ${o}`; }
+    state = st.srcT[id] ? 'warn' : 'err';
+  } else if (state === 'err' && st.srcT[id]) {
     const hm = new Date(st.srcT[id]).toTimeString().slice(0, 5);
     state = 'warn'; const msg = text; text = () => `${msg} · ${t('stale')} ${hm}`;
   }
@@ -399,8 +405,11 @@ async function getJSON(url, timeout = 25000, onWait = null) {
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), timeout);
     try {
       const r = await fetch(url, { signal: ctl.signal });
-      if (r.status === 429 && attempt < 2) {
-        const wait = (+r.headers.get('retry-after') || 0) * 1000 || 30000 * (attempt + 1);
+      if (r.status === 429) {
+        const ra = +r.headers.get('retry-after') || 0;
+        // Daily/hourly quota (Retry-After in hours): waiting is pointless, report when it opens again.
+        if (ra > 90 || attempt >= 2) { const e = new Error('HTTP 429'); e.until = ra > 90 ? Date.now() + ra * 1000 : 0; throw e; }
+        const wait = ra * 1000 || 30000 * (attempt + 1);
         if (onWait) onWait(wait);
         await new Promise((res) => setTimeout(res, wait));
         continue;
@@ -422,7 +431,7 @@ async function loadLive(force = false) {
     try {
       const hit = JSON.parse(localStorage.getItem(LIVE_KEY));
       if (hit && hit.v === 2) {
-        st.live = hit.live || {}; st.srcT = hit.srcT || {};
+        st.live = hit.live || {}; st.srcT = hit.srcT || {}; st.srcBlock = hit.srcBlock || {};
         for (const [k, [s, x]] of Object.entries(hit.src || {})) st.src[k] = [s, s === 'ok' ? x + ' · ' + t('cached') : x];
         renderSources(); paint();
       }
@@ -430,9 +439,9 @@ async function loadLive(force = false) {
   }
   if (st.liveBusy) return;
   // Fresh 'ok' → skip; a failure is retried after 5 min (not every minute) unless the user presses Uppdatera.
-  const due = (id) => force || (st.src[id]?.[0] === 'ok'
-    ? !(Date.now() - (st.srcT[id] || 0) < LIVE_TTL)
-    : !(Date.now() - (st.srcTry[id] || 0) < 5 * 60e3));
+  const due = (id) => Date.now() >= (st.srcBlock[id] || 0) && (force || (st.src[id]?.[0] === 'ok'
+    ? !(Date.now() - (st.srcT[id] || 0) < (id === 'air' || id === 'wx' ? 60 * 60e3 : LIVE_TTL))
+    : !(Date.now() - (st.srcTry[id] || 0) < 5 * 60e3)));
   const jobs = Object.entries(LIVE_JOBS).filter(([id, f]) => f && due(id)).map(([, f]) => f());
   const om = ['air', 'wx'].filter(due);
   if (om.length) jobs.push(liveOpenMeteo(om));
@@ -443,7 +452,7 @@ async function loadLive(force = false) {
   aggregateLan();
   const src = {};
   for (const [k, [s, x]] of Object.entries(st.src)) if (k !== 'loc') src[k] = [s, String(typeof x === 'function' ? x() : x).replace(/ · (cache|캐시)$/, '')];
-  try { localStorage.setItem(LIVE_KEY, JSON.stringify({ v: 2, live: st.live, srcT: st.srcT, src })); } catch { /* quota */ }
+  try { localStorage.setItem(LIVE_KEY, JSON.stringify({ v: 2, live: st.live, srcT: st.srcT, srcBlock: st.srcBlock, src })); } catch { /* quota */ }
   paint();
 }
 
@@ -466,29 +475,32 @@ async function liveAurora() {
 }
 
 async function liveOpenMeteo(kinds = ['air', 'wx']) {
+  // One sample point per ~30 km cluster of kommuner (D.samp, built offline): ~140 calls instead of 290.
+  const pts = D.samp._pts, B = 100;
+  const pn = `${pts.length} ${t('points')}`;
   for (const k of kinds) srcStatus(k, 'loading', k === 'air' ? 'CAMS' : 'Open-Meteo');
-  const ks = kommuner(), B = 100;
   const air = { eaqi: {}, no2: {}, pm25: {} }, wx = { clouds: {}, temp: {} };
-  const batches = [];
-  for (let i = 0; i < ks.length; i += B) batches.push(ks.slice(i, i + B));
-  const q = (b) => `latitude=${b.map((c) => D.cent[c][0]).join(',')}&longitude=${b.map((c) => D.cent[c][1]).join(',')}`;
+  const q = (b) => `latitude=${b.map((p) => p[0]).join(',')}&longitude=${b.map((p) => p[1]).join(',')}`;
   const run = async (kind) => {
-    for (const b of batches) {
+    const res = [];
+    for (let i = 0; i < pts.length; i += B) {
+      const b = pts.slice(i, i + B);
       const url = kind === 'air'
         ? `https://air-quality-api.open-meteo.com/v1/air-quality?${q(b)}&current=european_aqi,nitrogen_dioxide,pm2_5`
         : `https://api.open-meteo.com/v1/forecast?${q(b)}&current=cloud_cover,temperature_2m`;
       let j = await getJSON(url, 25000, (ms) => srcStatus(kind, 'loading', () => `429 · ${t('waiting')} ${Math.round(ms / 1000)} s`));
       if (!Array.isArray(j)) j = [j];
-      j.forEach((r, i) => {
-        const c = b[i], cur = r.current || {};
-        if (kind === 'air') { air.eaqi[c] = cur.european_aqi; air.no2[c] = cur.nitrogen_dioxide; air.pm25[c] = cur.pm2_5; }
-        else { wx.clouds[c] = cur.cloud_cover; wx.temp[c] = cur.temperature_2m; }
-      });
+      res.push(...j.map((r) => r.current || {}));
+    }
+    for (const c of kommuner()) {
+      const cur = res[D.samp[c]] || {};
+      if (kind === 'air') { air.eaqi[c] = cur.european_aqi; air.no2[c] = cur.nitrogen_dioxide; air.pm25[c] = cur.pm2_5; }
+      else { wx.clouds[c] = cur.cloud_cover; wx.temp[c] = cur.temperature_2m; }
     }
   };
   await Promise.allSettled([
-    !kinds.includes('air') ? null : run('air').then(() => { Object.assign(st.live, air); srcStatus('air', 'ok', 'Open-Meteo / CAMS'); }, (e) => srcStatus('air', 'err', e.message)),
-    !kinds.includes('wx') ? null : run('wx').then(() => { Object.assign(st.live, wx); srcStatus('wx', 'ok', 'Open-Meteo'); }, (e) => srcStatus('wx', 'err', e.message)),
+    !kinds.includes('air') ? null : run('air').then(() => { Object.assign(st.live, air); srcStatus('air', 'ok', `CAMS · ${pn}`); }, (e) => srcStatus('air', 'err', e.until ? e : e.message)),
+    !kinds.includes('wx') ? null : run('wx').then(() => { Object.assign(st.live, wx); srcStatus('wx', 'ok', `Open-Meteo · ${pn}`); }, (e) => srcStatus('wx', 'err', e.until ? e : e.message)),
   ]);
 }
 
@@ -1098,6 +1110,7 @@ applyLang();
 buildMap();
 renderSources();
 loadLive();
-setInterval(() => loadLive(), 60e3);
+setInterval(() => { if (!document.hidden) loadLive(); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadLive(); });
 window.addEventListener('resize', () => applyView());
 })();
