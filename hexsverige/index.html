@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HexSverige — SCB Nyckeltal</title>
+<meta name="description" content="Sveriges 290 kommuner och 21 län som hexagonal spelkarta — SCB-nyckeltal och live-status från Earth Monitor.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">⬢</span> <b>HexSverige</b> <small data-i18n="tagline">SCB Nyckeltal · hexkarta</small></div>
+  <div class="seg" id="levelSeg" role="radiogroup">
+    <button data-level="2" class="on" data-i18n="kommuner">Kommuner</button>
+    <button data-level="1" data-i18n="lan">Län</button>
+  </div>
+  <div class="tools">
+    <label class="mini"><span data-i18n="classes">Klassning</span>
+      <select id="classing"><option value="quantile" data-i18n="quantile">Kvantiler</option><option value="jenks" data-i18n="jenks">Jenks</option></select></label>
+    <label class="mini"><span data-i18n="palette">Palett</span>
+      <select id="palette"><option value="game">Game</option><option value="viridis">Viridis</option><option value="cividis">Cividis</option><option value="magma">Magma</option></select></label>
+    <div class="seg" id="langSeg"><button data-lang="sv" class="on">SV</button><button data-lang="en">EN</button><button data-lang="ko">KO</button></div>
+  </div>
+</header>
+
+<main>
+  <aside class="panel left">
+    <nav class="tabs" id="catTabs"></nav>
+    <div class="search">
+      <input id="indSearch" type="search" autocomplete="off" data-i18n-ph="searchInd" placeholder="Sök nyckeltal…">
+      <ul id="indList" class="indlist" role="listbox"></ul>
+    </div>
+    <div class="indinfo" id="indInfo"></div>
+    <div class="year">
+      <div class="yearhead"><span data-i18n="year">År</span> <b id="yearOut">—</b>
+        <button id="playBtn" class="iconbtn" data-i18n-title="play" title="Spela upp">▶</button></div>
+      <input id="yearSlider" type="range" min="0" max="10" step="1">
+      <div class="yearticks" id="yearTicks"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+
+    <section class="live">
+      <h3><span data-i18n="liveTitle">Live-status</span> <a href="https://jaewoojoung.github.io/fun/earth/" target="_blank" rel="noopener" class="earthlink">🌍 Earth Monitor</a></h3>
+      <label class="row"><input type="checkbox" id="badgeToggle" checked> <span data-i18n="showBadges">Visa statusmärken på hexagoner</span></label>
+      <ul class="sources" id="sources"></ul>
+      <div class="liveBtns">
+        <button id="liveRefresh" data-i18n="refresh">Uppdatera</button>
+        <button id="locBtn" data-i18n="myLoc">📍 Min plats</button>
+      </div>
+      <details class="firms"><summary data-i18n="firmsKey">NASA FIRMS MAP_KEY (bränder)</summary>
+        <input id="firmsKey" type="password" autocomplete="off" data-i18n-ph="firmsPh" placeholder="Delas med Earth Monitor">
+        <button id="firmsSave" data-i18n="save">Spara</button>
+        <p class="hint" data-i18n="firmsHint">Sparas bara i den här webbläsaren (samma nyckel som Earth Monitor).</p>
+      </details>
+    </section>
+  </aside>
+
+  <section class="mapwrap" id="mapwrap">
+    <svg id="map" tabindex="0" role="application" aria-label="Hexkarta"></svg>
+    <div class="maphud">
+      <button class="iconbtn" id="zoomIn" title="+">＋</button>
+      <button class="iconbtn" id="zoomOut" title="−">－</button>
+      <button class="iconbtn" id="zoomReset" title="⟲">⟲</button>
+    </div>
+    <div class="kbdhint" data-i18n="kbdHint">←↑→↓ flytta · Enter fäst · Esc rensa</div>
+    <svg id="minimap" aria-hidden="true"></svg>
+    <div id="tooltip" class="tooltip" hidden></div>
+  </section>
+
+  <aside class="panel right">
+    <h3 data-i18n="ranking">Rankning</h3>
+    <div class="seg small" id="rankSeg"><button data-rank="top" class="on" data-i18n="top10">Topp 10</button><button data-rank="bottom" data-i18n="bottom10">Botten 10</button></div>
+    <ol class="rank" id="rankList"></ol>
+    <div class="riket" id="riketBox"></div>
+    <h3 data-i18n="export">Exportera</h3>
+    <div class="exp">
+      <button data-exp="csv">CSV</button><button data-exp="json">JSON</button><button data-exp="toml">TOML</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="tray" id="tray">
+  <div class="trayhead">
+    <b data-i18n="compare">Jämför</b> <span class="hint" data-i18n="compareHint">Klicka på upp till 4 hexagoner för att fästa dem</span>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="charts" id="charts">
+    <div class="chart"><h4 data-i18n="radar">Avvikelse från riket (z)</h4><svg id="radar" viewBox="0 0 300 236"></svg></div>
+    <div class="chart wide"><h4 id="lineTitle">—</h4><svg id="line" viewBox="0 0 560 220"></svg></div>
+  </div>
+  <p class="credit"><span data-i18n="credit">Källa: SCB (PxWebApi v2), bearbetad data.</span> <span data-i18n="creditLive">Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, NASA FIRMS.</span> <span id="builtOut"></span> · <span data-i18n="privacy">Inga cookies, ingen spårning.</span></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
