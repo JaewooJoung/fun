@@ -18,45 +18,45 @@ const T = {
   sv: {
     tagline: 'SCB Nyckeltal · hexkarta', kommuner: 'Kommuner', lan: 'Län', classes: 'Klassning', quantile: 'Kvantiler', jenks: 'Jenks (naturliga brytpunkter)',
     palette: 'Palett', searchInd: 'Sök nyckeltal…', year: 'År', play: 'Spela upp', liveTitle: 'Live-status', showBadges: 'Visa statusmärken på hexagoner',
-    refresh: 'Uppdatera', myLoc: '📍 Min plats', firmsKey: 'NASA FIRMS MAP_KEY (bränder)', firmsPh: 'Delas med Earth Monitor', save: 'Spara',
-    firmsHint: 'Sparas bara i den här webbläsaren (samma nyckel som Earth Monitor).', kbdHint: '←↑→↓ flytta · Enter fäst · Esc rensa',
+    refresh: 'Uppdatera', myLoc: '📍 Min plats',
+    kbdHint: '←↑→↓ flytta · Enter fäst · Esc rensa',
     ranking: 'Rankning', top10: 'Topp 10', bottom10: 'Botten 10', export: 'Exportera', compare: 'Jämför',
     compareHint: 'Klicka på upp till 4 hexagoner för att fästa dem', radar: 'Avvikelse från riket (z-värde)',
-    credit: 'Källa: SCB (PxWebApi v2), bearbetad data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, NASA FIRMS — samma källor som Earth Monitor.',
+    credit: 'Källa: SCB (PxWebApi v2), bearbetad data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI branddetektioner (satellit).',
     privacy: 'Inga cookies, ingen spårning.', built: 'Byggd', nodata: 'Ingen data', riket: 'Riket', median: 'Median', rank: 'Rank',
     vsRiket: 'mot riket', clickPin: 'Klick: fäst för jämförelse', live: 'Live (Earth)', now: 'nu', yearsOf: 'år',
     bef: 'Befolkning', ark: 'Arbete & ekonomi', nar: 'Näringsliv', boe: 'Boende & välfärd',
-    loading: 'hämtar…', needKey: 'kräver MAP_KEY', cached: 'cache', off: 'av', hazard: 'Varning', aurora: 'Norrsken',
+    loading: 'hämtar…', cached: 'cache', off: 'av', hazard: 'Varning', aurora: 'Norrsken',
     lv: ['Normal', 'Notis', 'Varning', 'Larm'], alerts: 'Hexagoner med status', here: 'Du är här', notSweden: 'utanför Sverige',
     maxPins: 'Max 4 regioner', lanOf: 'län', liveNoYear: 'Live-data visar nuläget', mean: 'medel',
   },
   en: {
     tagline: 'SCB key figures · hex map', kommuner: 'Municipalities', lan: 'Counties', classes: 'Classes', quantile: 'Quantiles', jenks: 'Jenks natural breaks',
     palette: 'Palette', searchInd: 'Search indicators…', year: 'Year', play: 'Play', liveTitle: 'Live status', showBadges: 'Show status badges on hexagons',
-    refresh: 'Refresh', myLoc: '📍 My location', firmsKey: 'NASA FIRMS MAP_KEY (fires)', firmsPh: 'Shared with Earth Monitor', save: 'Save',
-    firmsHint: 'Stored only in this browser (same key as Earth Monitor).', kbdHint: '←↑→↓ move · Enter pin · Esc clear',
+    refresh: 'Refresh', myLoc: '📍 My location',
+    kbdHint: '←↑→↓ move · Enter pin · Esc clear',
     ranking: 'Ranking', top10: 'Top 10', bottom10: 'Bottom 10', export: 'Export', compare: 'Compare',
     compareHint: 'Click up to 4 hexagons to pin them', radar: 'Deviation from national level (z-score)',
-    credit: 'Source: Statistics Sweden (SCB, PxWebApi v2), processed data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, NASA FIRMS — the Earth Monitor sources.',
+    credit: 'Source: Statistics Sweden (SCB, PxWebApi v2), processed data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI satellite fire detections.',
     privacy: 'No cookies, no tracking.', built: 'Built', nodata: 'No data', riket: 'Sweden', median: 'Median', rank: 'Rank',
     vsRiket: 'vs Sweden', clickPin: 'Click: pin for comparison', live: 'Live (Earth)', now: 'now', yearsOf: 'years',
     bef: 'Population', ark: 'Labour & economy', nar: 'Business', boe: 'Housing & welfare',
-    loading: 'loading…', needKey: 'needs MAP_KEY', cached: 'cache', off: 'off', hazard: 'Alert', aurora: 'Aurora',
+    loading: 'loading…', cached: 'cache', off: 'off', hazard: 'Alert', aurora: 'Aurora',
     lv: ['Normal', 'Notice', 'Warning', 'Alert'], alerts: 'Hexagons with status', here: 'You are here', notSweden: 'outside Sweden',
     maxPins: 'Max 4 regions', lanOf: 'county', liveNoYear: 'Live data shows current conditions', mean: 'mean',
   },
   ko: {
     tagline: 'SCB 핵심지표 · 육각 타일맵', kommuner: '코뮌(시·군)', lan: '렌(주)', classes: '단계 구분', quantile: '분위수', jenks: 'Jenks 자연 구분',
     palette: '팔레트', searchInd: '지표 검색…', year: '연도', play: '재생', liveTitle: '실시간 상태', showBadges: '육각형에 상태 배지 표시',
-    refresh: '새로고침', myLoc: '📍 내 위치', firmsKey: 'NASA FIRMS MAP_KEY (산불)', firmsPh: 'Earth Monitor와 공유', save: '저장',
-    firmsHint: '이 브라우저에만 저장됩니다 (Earth Monitor와 같은 키).', kbdHint: '←↑→↓ 이동 · Enter 고정 · Esc 해제',
+    refresh: '새로고침', myLoc: '📍 내 위치',
+    kbdHint: '←↑→↓ 이동 · Enter 고정 · Esc 해제',
     ranking: '랭킹', top10: '상위 10', bottom10: '하위 10', export: '내보내기', compare: '비교',
     compareHint: '육각형을 최대 4개까지 클릭해 고정하세요', radar: '전국 대비 편차 (z 점수)',
-    credit: '출처: SCB 스웨덴 통계청 (PxWebApi v2), 가공 데이터.', creditLive: '실시간: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, NASA FIRMS — Earth Monitor와 같은 출처.',
+    credit: '출처: SCB 스웨덴 통계청 (PxWebApi v2), 가공 데이터.', creditLive: '실시간: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI 위성 화재 감지.',
     privacy: '쿠키·추적 없음.', built: '빌드', nodata: '데이터 없음', riket: '스웨덴 전국', median: '중앙값', rank: '순위',
     vsRiket: '전국 대비', clickPin: '클릭: 비교용으로 고정', live: '실시간 (Earth)', now: '현재', yearsOf: '년',
     bef: '인구', ark: '경제·고용', nar: '산업·기업', boe: '주거·복지',
-    loading: '불러오는 중…', needKey: 'MAP_KEY 필요', cached: '캐시', off: '꺼짐', hazard: '경보', aurora: '오로라',
+    loading: '불러오는 중…', cached: '캐시', off: '꺼짐', hazard: '경보', aurora: '오로라',
     lv: ['정상', '주의', '경고', '경보'], alerts: '상태 표시 육각형', here: '현재 위치', notSweden: '스웨덴 밖',
     maxPins: '최대 4개 지역', lanOf: '렌', liveNoYear: '실시간 데이터는 현재 상태입니다', mean: '평균',
   },
@@ -87,7 +87,7 @@ const IND = [
   { id: 'clouds', cat: 'live', src: 'Open-Meteo', unit: '%', dec: 0, breaks: [15, 35, 55, 75, 90], colors: ['#0b2545', '#1d3e6b', '#3f5f8f', '#7088ad', '#a5b4cc', '#dfe6f0'], sv: 'Molntäcke', en: 'Cloud cover', ko: '구름량' },
   { id: 'temp', cat: 'live', src: 'Open-Meteo', unit: '°C', dec: 1, breaks: [-20, -10, -5, 0, 5, 15], colors: ['#3a0ca3', '#4361ee', '#4895ef', '#90e0ef', '#f1faee', '#ffb703', '#e63946'], sv: 'Temperatur', en: 'Temperature', ko: '기온' },
   { id: 'drought', cat: 'live', src: 'Copernicus GDO', unit: 'σ', dec: 2, breaks: [-2, -1.5, -1, 1, 1.5, 2], colors: ['#b35806', '#f1a340', '#fee0b6', '#f3f3f3', '#d1e5f0', '#67a9cf', '#2166ac'], sv: 'Markfuktighetsanomali', en: 'Soil-moisture anomaly', ko: '토양수분 이상 (가뭄)' },
-  { id: 'fires', cat: 'live', src: 'NASA FIRMS VIIRS', unit: 'st', dec: 0, breaks: [1, 2, 5, 10], colors: ['#2a3550', '#ffba08', '#f48c06', '#dc2f02', '#9d0208'], sv: 'Aktiva bränder (24 h)', en: 'Active fires (24 h)', ko: '활성 산불 (24시간)' },
+  { id: 'fires', cat: 'live', src: 'SMHI (VIIRS)', unit: 'st', dec: 0, breaks: [1, 2, 5, 10], colors: ['#2a3550', '#ffba08', '#f48c06', '#dc2f02', '#9d0208'], sv: 'Branddetektioner (7 dygn)', en: 'Fire detections (7 days)', ko: '화재 감지 (최근 7일)' },
 ];
 const INDM = Object.fromEntries(IND.map((d) => [d.id, d]));
 const CATS = ['bef', 'ark', 'nar', 'boe', 'live'];
@@ -364,7 +364,7 @@ const SOURCES = [
   { id: 'air', label: { sv: 'CAMS — luft (EAQI, NO₂, PM2.5)', en: 'CAMS — air (EAQI, NO₂, PM2.5)', ko: 'CAMS — 대기 (AQI, NO₂, PM2.5)' }, ind: 'eaqi' },
   { id: 'wx', label: { sv: 'Open-Meteo — moln, temp', en: 'Open-Meteo — clouds, temp', ko: 'Open-Meteo — 구름, 기온' }, ind: 'clouds' },
   { id: 'drought', label: { sv: 'Copernicus GDO — torka', en: 'Copernicus GDO — drought', ko: 'Copernicus GDO — 가뭄' }, ind: 'drought' },
-  { id: 'fires', label: { sv: 'NASA FIRMS — bränder', en: 'NASA FIRMS — fires', ko: 'NASA FIRMS — 산불' }, ind: 'fires' },
+  { id: 'fires', label: { sv: 'SMHI — branddetektioner', en: 'SMHI — fire detections', ko: 'SMHI — 위성 화재 감지' }, ind: 'fires' },
   { id: 'loc', label: { sv: 'GeoJS — min plats', en: 'GeoJS — my location', ko: 'GeoJS — 내 위치' }, ind: null },
 ];
 function srcStatus(id, state, text = '') {
@@ -394,7 +394,6 @@ async function getJSON(url, timeout = 25000) {
     return await r.json();
   } finally { clearTimeout(tm); }
 }
-const earthSettings = () => { try { return JSON.parse(localStorage.getItem('earth.settings')) || {}; } catch { return {}; } };
 
 const LIVE_TTL = 15 * 60e3;
 async function loadLive(force = false) {
@@ -492,26 +491,34 @@ async function liveDrought() {
 }
 
 async function liveFires() {
-  const key = earthSettings().firmsKey;
-  if (!key) { delete st.live.fires; srcStatus('fires', 'warn', () => t('needKey')); return; }
-  srcStatus('fires', 'loading', 'FIRMS');
+  // SMHI satellite fire detections (VIIRS, keyless GeoJSON per month). Count the last 7 days per kommun.
+  srcStatus('fires', 'loading', 'SMHI');
   try {
-    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 60000);
-    const r = await fetch(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${encodeURIComponent(key)}/VIIRS_SNPP_NRT/10,55,25,70/1`, { signal: ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const lines = (await r.text()).trim().split('\n');
-    const hd = lines.shift().split(','), iLa = hd.indexOf('latitude'), iLo = hd.indexOf('longitude');
-    if (iLa < 0) throw new Error('bad CSV');
+    const now = new Date(), since = now.getTime() - 7 * 864e5, months = [];
+    for (const d of [now, new Date(since)]) {
+      const k = `${d.getUTCFullYear()}/month/${d.getUTCMonth() + 1}`;
+      if (!months.includes(k)) months.push(k);
+    }
+    const feats = [];
+    for (const m of months) {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(`https://opendata-download-satellite.smhi.se/api/category/firedetections/version/1/year/${m}/data.json`, { signal: ctl.signal });
+      if (r.status === 404) continue;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      feats.push(...((await r.json()).features || []));
+    }
     const out = Object.fromEntries(kommuner().map((c) => [c, 0]));
     let n = 0;
-    for (const ln of lines) {
-      const f = ln.split(','), la = +f[iLa], lo = +f[iLo];
+    for (const f of feats) {
+      const t0 = Date.parse((f.properties?.observation_time || '') + 'Z');
+      if (!(t0 >= since)) continue;
+      const [lo, la] = f.geometry?.coordinates || [];
       let best = null, bd = Infinity;
       for (const c of kommuner()) { const [a, b] = D.cent[c]; const d = (a - la) ** 2 + ((b - lo) * 0.5) ** 2; if (d < bd) { bd = d; best = c; } }
       if (bd < 0.35 ** 2) { out[best]++; n++; }
     }
     st.live.fires = out;
-    srcStatus('fires', 'ok', `FIRMS ${n}`);
+    srcStatus('fires', 'ok', `SMHI ${n}`);
   } catch (e) { srcStatus('fires', 'err', e.message); }
 }
 
@@ -999,12 +1006,6 @@ $('#classing').onchange = (e) => { st.classing = e.target.value; savePrefs(); pa
 $('#badgeToggle').onchange = (e) => { st.badges = e.target.checked; savePrefs(); paintBadges(); };
 $('#liveRefresh').onclick = () => loadLive(true);
 $('#locBtn').onclick = locateMe;
-$('#firmsKey').value = earthSettings().firmsKey || '';
-$('#firmsSave').onclick = () => {
-  const s = earthSettings(); s.firmsKey = $('#firmsKey').value.trim();
-  try { localStorage.setItem('earth.settings', JSON.stringify(s)); } catch { /* ignore */ }
-  liveFires().then(() => { aggregateLan(); paint(); });
-};
 function applyLang() {
   document.documentElement.lang = st.lang;
   $$('[data-i18n]').forEach((e) => (e.textContent = t(e.dataset.i18n)));
