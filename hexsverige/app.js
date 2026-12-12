@@ -22,7 +22,7 @@ const T = {
     kbdHint: '←↑→↓ flytta · Enter fäst · Esc rensa',
     ranking: 'Rankning', top10: 'Topp 10', bottom10: 'Botten 10', export: 'Exportera', compare: 'Jämför',
     compareHint: 'Klicka på upp till 4 hexagoner för att fästa dem', radar: 'Avvikelse från riket (z-värde)',
-    credit: 'Källa: SCB (PxWebApi v2), bearbetad data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI branddetektioner (satellit).',
+    credit: 'Källa: SCB (PxWebApi v2), bearbetad data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI (väderobservationer, branddetektioner).',
     privacy: 'Inga cookies, ingen spårning.', built: 'Byggd', nodata: 'Ingen data', riket: 'Riket', median: 'Median', rank: 'Rank',
     vsRiket: 'mot riket', clickPin: 'Klick: fäst för jämförelse', live: 'Live (Earth)', now: 'nu', yearsOf: 'år',
     bef: 'Befolkning', ark: 'Arbete & ekonomi', nar: 'Näringsliv', boe: 'Boende & välfärd',
@@ -37,7 +37,7 @@ const T = {
     kbdHint: '←↑→↓ move · Enter pin · Esc clear',
     ranking: 'Ranking', top10: 'Top 10', bottom10: 'Bottom 10', export: 'Export', compare: 'Compare',
     compareHint: 'Click up to 4 hexagons to pin them', radar: 'Deviation from national level (z-score)',
-    credit: 'Source: Statistics Sweden (SCB, PxWebApi v2), processed data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI satellite fire detections.',
+    credit: 'Source: Statistics Sweden (SCB, PxWebApi v2), processed data.', creditLive: 'Live: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI (weather observations, fire detections).',
     privacy: 'No cookies, no tracking.', built: 'Built', nodata: 'No data', riket: 'Sweden', median: 'Median', rank: 'Rank',
     vsRiket: 'vs Sweden', clickPin: 'Click: pin for comparison', live: 'Live (Earth)', now: 'now', yearsOf: 'years',
     bef: 'Population', ark: 'Labour & economy', nar: 'Business', boe: 'Housing & welfare',
@@ -52,7 +52,7 @@ const T = {
     kbdHint: '←↑→↓ 이동 · Enter 고정 · Esc 해제',
     ranking: '랭킹', top10: '상위 10', bottom10: '하위 10', export: '내보내기', compare: '비교',
     compareHint: '육각형을 최대 4개까지 클릭해 고정하세요', radar: '전국 대비 편차 (z 점수)',
-    credit: '출처: SCB 스웨덴 통계청 (PxWebApi v2), 가공 데이터.', creditLive: '실시간: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI 위성 화재 감지.',
+    credit: '출처: SCB 스웨덴 통계청 (PxWebApi v2), 가공 데이터.', creditLive: '실시간: NOAA SWPC, Open-Meteo/CAMS, Copernicus GDO, SMHI (기상 관측, 위성 화재 감지).',
     privacy: '쿠키·추적 없음.', built: '빌드', nodata: '데이터 없음', riket: '스웨덴 전국', median: '중앙값', rank: '순위',
     vsRiket: '전국 대비', clickPin: '클릭: 비교용으로 고정', live: '실시간 (Earth)', now: '현재', yearsOf: '년',
     bef: '인구', ark: '경제·고용', nar: '산업·기업', boe: '주거·복지',
@@ -84,8 +84,8 @@ const IND = [
   { id: 'eaqi', cat: 'live', src: 'Open-Meteo / CAMS', unit: 'EAQI', dec: 0, breaks: [20, 40, 60, 80, 100], colors: ['#50f0e6', '#50ccaa', '#f0e641', '#ff5050', '#960032', '#7d2181'], sv: 'Luftkvalitet (EAQI)', en: 'Air quality (EAQI)', ko: '대기질 (유럽 AQI)' },
   { id: 'no2', cat: 'live', src: 'Open-Meteo / CAMS', unit: 'µg/m³', dec: 1, breaks: [5, 10, 20, 40, 100], sv: 'Kvävedioxid NO₂', en: 'Nitrogen dioxide NO₂', ko: '이산화질소 NO₂' },
   { id: 'pm25', cat: 'live', src: 'Open-Meteo / CAMS', unit: 'µg/m³', dec: 1, breaks: [2, 5, 10, 15, 25], sv: 'Partiklar PM2.5', en: 'Particulates PM2.5', ko: '초미세먼지 PM2.5' },
-  { id: 'clouds', cat: 'live', src: 'Open-Meteo', unit: '%', dec: 0, breaks: [15, 35, 55, 75, 90], colors: ['#0b2545', '#1d3e6b', '#3f5f8f', '#7088ad', '#a5b4cc', '#dfe6f0'], sv: 'Molntäcke', en: 'Cloud cover', ko: '구름량' },
-  { id: 'temp', cat: 'live', src: 'Open-Meteo', unit: '°C', dec: 1, breaks: [-20, -10, -5, 0, 5, 15], colors: ['#3a0ca3', '#4361ee', '#4895ef', '#90e0ef', '#f1faee', '#ffb703', '#e63946'], sv: 'Temperatur', en: 'Temperature', ko: '기온' },
+  { id: 'clouds', cat: 'live', src: 'SMHI metobs', unit: '%', dec: 0, breaks: [15, 35, 55, 75, 90], colors: ['#0b2545', '#1d3e6b', '#3f5f8f', '#7088ad', '#a5b4cc', '#dfe6f0'], sv: 'Molntäcke', en: 'Cloud cover', ko: '구름량' },
+  { id: 'temp', cat: 'live', src: 'SMHI metobs', unit: '°C', dec: 1, breaks: [-20, -10, -5, 0, 5, 15], colors: ['#3a0ca3', '#4361ee', '#4895ef', '#90e0ef', '#f1faee', '#ffb703', '#e63946'], sv: 'Temperatur', en: 'Temperature', ko: '기온' },
   { id: 'drought', cat: 'live', src: 'Copernicus GDO', unit: 'σ', dec: 2, breaks: [-2, -1.5, -1, 1, 1.5, 2], colors: ['#b35806', '#f1a340', '#fee0b6', '#f3f3f3', '#d1e5f0', '#67a9cf', '#2166ac'], sv: 'Markfuktighetsanomali', en: 'Soil-moisture anomaly', ko: '토양수분 이상 (가뭄)' },
   { id: 'fires', cat: 'live', src: 'SMHI (VIIRS)', unit: 'st', dec: 0, breaks: [1, 2, 5, 10], colors: ['#2a3550', '#ffba08', '#f48c06', '#dc2f02', '#9d0208'], sv: 'Branddetektioner (7 dygn)', en: 'Fire detections (7 days)', ko: '화재 감지 (최근 7일)' },
 ];
@@ -362,7 +362,7 @@ function aggregateLan() {
 const SOURCES = [
   { id: 'aurora', label: { sv: 'NOAA SWPC — norrsken', en: 'NOAA SWPC — aurora', ko: 'NOAA SWPC — 오로라' }, ind: 'aurora' },
   { id: 'air', label: { sv: 'CAMS — luft (EAQI, NO₂, PM2.5)', en: 'CAMS — air (EAQI, NO₂, PM2.5)', ko: 'CAMS — 대기 (AQI, NO₂, PM2.5)' }, ind: 'eaqi' },
-  { id: 'wx', label: { sv: 'Open-Meteo — moln, temp', en: 'Open-Meteo — clouds, temp', ko: 'Open-Meteo — 구름, 기온' }, ind: 'clouds' },
+  { id: 'wx', label: { sv: 'SMHI — moln, temp (observationer)', en: 'SMHI — clouds, temp (observations)', ko: 'SMHI — 구름, 기온 (관측)' }, ind: 'clouds' },
   { id: 'drought', label: { sv: 'Copernicus GDO — torka', en: 'Copernicus GDO — drought', ko: 'Copernicus GDO — 가뭄' }, ind: 'drought' },
   { id: 'fires', label: { sv: 'SMHI — branddetektioner', en: 'SMHI — fire detections', ko: 'SMHI — 위성 화재 감지' }, ind: 'fires' },
   { id: 'loc', label: { sv: 'GeoJS — min plats', en: 'GeoJS — my location', ko: 'GeoJS — 내 위치' }, ind: null },
@@ -421,16 +421,16 @@ async function getJSON(url, timeout = 25000, onWait = null) {
 }
 
 const LIVE_TTL = 15 * 60e3;
-const LIVE_KEY = 'hexse.live2';
-const LIVE_JOBS = { aurora: () => liveAurora(), air: null, wx: null, drought: () => liveDrought(), fires: () => liveFires() };
+const LIVE_KEY = 'hexse.live3'; // v3: weather from SMHI (drops the Open-Meteo weather quota block cached by v2)
+const LIVE_JOBS = { aurora: () => liveAurora(), air: () => liveCams(), wx: () => liveSmhiWx(), drought: () => liveDrought(), fires: () => liveFires() };
 // Per-source cache: a source is refetched only when it is older than LIVE_TTL or its last try failed,
-// so a reload does not spend another 290 Open-Meteo calls on data that is still fresh.
+// so a reload does not spend another ~140 Open-Meteo calls on data that is still fresh.
 async function loadLive(force = false) {
-  try { localStorage.removeItem('hexse.live'); } catch { /* old cache format */ }
+  try { localStorage.removeItem('hexse.live'); localStorage.removeItem('hexse.live2'); } catch { /* old cache formats */ }
   if (!force && !Object.keys(st.srcT).length) {
     try {
       const hit = JSON.parse(localStorage.getItem(LIVE_KEY));
-      if (hit && hit.v === 2) {
+      if (hit && hit.v === 3) {
         st.live = hit.live || {}; st.srcT = hit.srcT || {}; st.srcBlock = hit.srcBlock || {};
         for (const [k, [s, x]] of Object.entries(hit.src || {})) st.src[k] = [s, s === 'ok' ? x + ' · ' + t('cached') : x];
         renderSources(); paint();
@@ -440,11 +440,9 @@ async function loadLive(force = false) {
   if (st.liveBusy) return;
   // Fresh 'ok' → skip; a failure is retried after 5 min (not every minute) unless the user presses Uppdatera.
   const due = (id) => Date.now() >= (st.srcBlock[id] || 0) && (force || (st.src[id]?.[0] === 'ok'
-    ? !(Date.now() - (st.srcT[id] || 0) < (id === 'air' || id === 'wx' ? 60 * 60e3 : LIVE_TTL))
+    ? !(Date.now() - (st.srcT[id] || 0) < (id === 'air' ? 60 * 60e3 : LIVE_TTL))
     : !(Date.now() - (st.srcTry[id] || 0) < 5 * 60e3)));
   const jobs = Object.entries(LIVE_JOBS).filter(([id, f]) => f && due(id)).map(([, f]) => f());
-  const om = ['air', 'wx'].filter(due);
-  if (om.length) jobs.push(liveOpenMeteo(om));
   if (!jobs.length) return;
   st.liveBusy = true;
   await Promise.allSettled(jobs);
@@ -452,7 +450,7 @@ async function loadLive(force = false) {
   aggregateLan();
   const src = {};
   for (const [k, [s, x]] of Object.entries(st.src)) if (k !== 'loc') src[k] = [s, String(typeof x === 'function' ? x() : x).replace(/ · (cache|캐시)$/, '')];
-  try { localStorage.setItem(LIVE_KEY, JSON.stringify({ v: 2, live: st.live, srcT: st.srcT, srcBlock: st.srcBlock, src })); } catch { /* quota */ }
+  try { localStorage.setItem(LIVE_KEY, JSON.stringify({ v: 3, live: st.live, srcT: st.srcT, srcBlock: st.srcBlock, src })); } catch { /* quota */ }
   paint();
 }
 
@@ -474,34 +472,55 @@ async function liveAurora() {
   } catch (e) { srcStatus('aurora', 'err', e.message); }
 }
 
-async function liveOpenMeteo(kinds = ['air', 'wx']) {
-  // One sample point per ~30 km cluster of kommuner (D.samp, built offline): ~140 calls instead of 290.
+async function liveCams() {
+  // CAMS air quality via Open-Meteo: one sample per ~30 km cluster of kommuner (D.samp, built offline),
+  // ~140 calls/hour — Open-Meteo allows 10 000 per day per IP.
   const pts = D.samp._pts, B = 100;
-  const pn = `${pts.length} ${t('points')}`;
-  for (const k of kinds) srcStatus(k, 'loading', k === 'air' ? 'CAMS' : 'Open-Meteo');
-  const air = { eaqi: {}, no2: {}, pm25: {} }, wx = { clouds: {}, temp: {} };
+  srcStatus('air', 'loading', 'CAMS');
+  const air = { eaqi: {}, no2: {}, pm25: {} };
   const q = (b) => `latitude=${b.map((p) => p[0]).join(',')}&longitude=${b.map((p) => p[1]).join(',')}`;
-  const run = async (kind) => {
+  try {
     const res = [];
     for (let i = 0; i < pts.length; i += B) {
-      const b = pts.slice(i, i + B);
-      const url = kind === 'air'
-        ? `https://air-quality-api.open-meteo.com/v1/air-quality?${q(b)}&current=european_aqi,nitrogen_dioxide,pm2_5`
-        : `https://api.open-meteo.com/v1/forecast?${q(b)}&current=cloud_cover,temperature_2m`;
-      let j = await getJSON(url, 25000, (ms) => srcStatus(kind, 'loading', () => `429 · ${t('waiting')} ${Math.round(ms / 1000)} s`));
+      const url = `https://air-quality-api.open-meteo.com/v1/air-quality?${q(pts.slice(i, i + B))}&current=european_aqi,nitrogen_dioxide,pm2_5`;
+      let j = await getJSON(url, 25000, (ms) => srcStatus('air', 'loading', () => `429 · ${t('waiting')} ${Math.round(ms / 1000)} s`));
       if (!Array.isArray(j)) j = [j];
       res.push(...j.map((r) => r.current || {}));
     }
     for (const c of kommuner()) {
       const cur = res[D.samp[c]] || {};
-      if (kind === 'air') { air.eaqi[c] = cur.european_aqi; air.no2[c] = cur.nitrogen_dioxide; air.pm25[c] = cur.pm2_5; }
-      else { wx.clouds[c] = cur.cloud_cover; wx.temp[c] = cur.temperature_2m; }
+      air.eaqi[c] = cur.european_aqi; air.no2[c] = cur.nitrogen_dioxide; air.pm25[c] = cur.pm2_5;
     }
-  };
-  await Promise.allSettled([
-    !kinds.includes('air') ? null : run('air').then(() => { Object.assign(st.live, air); srcStatus('air', 'ok', `CAMS · ${pn}`); }, (e) => srcStatus('air', 'err', e.until ? e : e.message)),
-    !kinds.includes('wx') ? null : run('wx').then(() => { Object.assign(st.live, wx); srcStatus('wx', 'ok', `Open-Meteo · ${pn}`); }, (e) => srcStatus('wx', 'err', e.until ? e : e.message)),
-  ]);
+    Object.assign(st.live, air);
+    srcStatus('air', 'ok', `CAMS · ${pts.length} ${t('points')}`);
+  } catch (e) { srcStatus('air', 'err', e.until ? e : e.message); }
+}
+
+async function liveSmhiWx() {
+  // SMHI observations: one call per parameter returns every station's latest hour (1 = air temperature, 16 = total cloud cover).
+  // Each kommun takes its nearest station that reported in the last 3 hours.
+  srcStatus('wx', 'loading', 'SMHI');
+  try {
+    const get = async (p) => {
+      const j = await getJSON(`https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/${p}/station-set/all/period/latest-hour/data.json`);
+      const old = Date.now() - 3 * 3600e3;
+      return (j.station || []).flatMap((s) => {
+        const v = (s.value || []).at(-1);
+        return v && v.value !== '' && v.date >= old && Number.isFinite(+v.value) ? [[s.latitude, s.longitude, +v.value]] : [];
+      });
+    };
+    const [tmp, cld] = await Promise.all([get(1), get(16)]);
+    if (!tmp.length && !cld.length) throw new Error('no data');
+    const near = (obs, [la, lo]) => {
+      let best = null, bd = Infinity;
+      for (const o of obs) { const d = (o[0] - la) ** 2 + ((o[1] - lo) * 0.5) ** 2; if (d < bd) { bd = d; best = o[2]; } }
+      return best;
+    };
+    const wx = { clouds: {}, temp: {} };
+    for (const c of kommuner()) { wx.temp[c] = near(tmp, D.cent[c]); wx.clouds[c] = near(cld, D.cent[c]); }
+    Object.assign(st.live, wx);
+    srcStatus('wx', 'ok', `SMHI · ${tmp.length}/${cld.length} st.`);
+  } catch (e) { srcStatus('wx', 'err', e.message); }
 }
 
 // Copernicus GDO soil-moisture anomaly WMS: palette PNG → anomaly class (legend of layer "smang")
