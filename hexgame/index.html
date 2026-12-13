@@ -56,6 +56,14 @@ svg#map { width: 100%; height: 100%; display: block; touch-action: none; user-se
 .ask { font-size: 15px; color: var(--dim); }
 .name { font-size: clamp(24px, 6vw, 36px); font-weight: 900; color: var(--gold); line-height: 1.15; text-shadow: 0 2px 0 #00000066; }
 .hearts { font-size: 18px; letter-spacing: 3px; margin-top: 2px; min-height: 24px; }
+.timer { position: relative; height: 16px; margin: 6px auto 0; width: min(320px, 90%); background: #0f1830; border-radius: 8px; overflow: hidden; }
+.timer i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #3ddc84, #ffd166); border-radius: 8px; }
+.timer.low i { background: linear-gradient(90deg, #ff5d73, #ff9f1c); animation: blink .5s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .55; } }
+.timer span { position: relative; font-size: 12px; font-weight: 800; line-height: 16px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.timer.paused i { opacity: .35; }
+.ttime { font-weight: 800; color: var(--ink); margin: 2px 0 6px; }
+.ttime .rec { color: var(--gold); }
 .msg { min-height: 22px; font-weight: 700; margin-top: 4px; }
 .msg.good { color: var(--good); } .msg.bad { color: var(--bad); } .msg.hint { color: var(--glow); }
 /* zoom buttons */
@@ -106,6 +114,7 @@ svg#map { width: 100%; height: 100%; display: block; touch-action: none; user-se
     <div class="ask" id="ask"></div>
     <div class="name" id="qname"></div>
     <div class="hearts" id="hearts"></div>
+    <div class="timer" id="timer" hidden><i id="tbar"></i><span id="tsec"></span></div>
     <div class="msg" id="msg"></div>
   </div>
   <div class="zoom"><button id="zin" aria-label="+">+</button><button id="zout" aria-label="−">−</button><button id="zfit" aria-label="fit">⤢</button></div>
@@ -140,30 +149,33 @@ const T = {
   sv: { title: 'Sverigekartan', intro: 'Hitta rätt ruta på kartan! 10 frågor per omgång. Missar du några gånger får du en ledtråd.',
     playLan: 'Spela med län', playLanSub: '21 län', playKom: 'Spela med kommuner', playKomSub: (n) => `${n} kommuner — länsgränser syns`,
     lv: ['Lätt', 'Normal', 'Svår'], lvInfo: ['Ledtråd efter 2 försök · de 50 största kommunerna · länsnamn på kartan',
-      'Ledtråd efter 3 försök · de 150 största kommunerna', 'Kartan utan färger, bara gränser · alla 290 kommuner'], ask: 'Var ligger …', good: ['Rätt! ⭐', 'Snyggt! ⭐', 'Jättebra! ⭐', 'Perfekt! ⭐'],
+      'Ledtråd efter 3 försök · de 150 största kommunerna', 'Kartan utan färger, bara gränser · alla 290 kommuner · ⏱ 20 s per fråga (län 12 s)'], ask: 'Var ligger …', good: ['Rätt! ⭐', 'Snyggt! ⭐', 'Jättebra! ⭐', 'Perfekt! ⭐'],
     wrong: (x, n) => `Det där är ${x}. Försök igen! (${n} kvar)`, close: (x) => `Nära! ${x} ligger i rätt län.`,
     hint1k: (l) => `Ledtråd: den ligger i ${l} — leta innanför den lysande kanten!`, hint1l: (l) => `Ledtråd: det ligger i ${l} — leta innanför den lysande kanten!`,
     hint2: 'Här är den! Tryck på rutan som blinkar.', after: (x) => `Det där är ${x}. Följ ledtråden!`,
+    timeUp: (n) => `Tiden är slut! ⏱ (${n} kvar)`, time: 'Tid', record: 'Nytt rekord! 🏅', best: 'Rekord',
     again: 'Spela igen', menu: 'Meny', of: 'poäng', loading: 'Laddar…',
     praise: (p) => p >= 90 ? 'Fantastiskt! Du kan Sverigekartan! 🏆' : p >= 60 ? 'Bra jobbat! Snart är du expert! 🎉' : p >= 30 ? 'Bra början — spela igen så lär du dig mer! 💪' : 'Varje omgång gör dig bättre. Försök igen! 🌱',
     ld: ['Götaland', 'Svealand', 'Norrland'] },
   en: { title: 'Map of Sweden', intro: 'Find the right tile on the map! 10 questions per round. Miss a few times and you get a hint.',
     playLan: 'Play with counties', playLanSub: '21 län (counties)', playKom: 'Play with municipalities', playKomSub: (n) => `${n} kommuner — county borders shown`,
     lv: ['Easy', 'Normal', 'Hard'], lvInfo: ['Hint after 2 tries · the 50 largest municipalities · county names on the map',
-      'Hint after 3 tries · the 150 largest municipalities', 'No colours, only borders · all 290 municipalities'], ask: 'Where is …', good: ['Correct! ⭐', 'Nice! ⭐', 'Great job! ⭐', 'Perfect! ⭐'],
+      'Hint after 3 tries · the 150 largest municipalities', 'No colours, only borders · all 290 municipalities · ⏱ 20 s per question (counties 12 s)'], ask: 'Where is …', good: ['Correct! ⭐', 'Nice! ⭐', 'Great job! ⭐', 'Perfect! ⭐'],
     wrong: (x, n) => `That's ${x}. Try again! (${n} left)`, close: (x) => `Close! ${x} is in the right county.`,
     hint1k: (l) => `Hint: it's in ${l} — look inside the glowing outline!`, hint1l: (l) => `Hint: it's in ${l} — look inside the glowing outline!`,
     hint2: 'Here it is! Tap the blinking tile.', after: (x) => `That's ${x}. Follow the hint!`,
+    timeUp: (n) => `Time's up! ⏱ (${n} left)`, time: 'Time', record: 'New record! 🏅', best: 'Best',
     again: 'Play again', menu: 'Menu', of: 'points', loading: 'Loading…',
     praise: (p) => p >= 90 ? 'Amazing! You know the map of Sweden! 🏆' : p >= 60 ? 'Well done! Almost an expert! 🎉' : p >= 30 ? 'Good start — play again to learn more! 💪' : 'Every round makes you better. Try again! 🌱',
     ld: ['Götaland (south)', 'Svealand (middle)', 'Norrland (north)'] },
   ko: { title: '스웨덴 지도 퀴즈', intro: '지도에서 맞는 칸을 찾아보세요! 한 판에 10문제예요. 몇 번 틀리면 힌트를 줘요.',
     playLan: '주(Län)로 하기', playLanSub: '21개 주', playKom: '코뮌(Kommun)으로 하기', playKomSub: (n) => `코뮌 ${n}개 — 주 경계선이 보여요`,
     lv: ['쉬움', '보통', '어려움'], lvInfo: ['2번 틀리면 힌트 · 큰 코뮌 50개 · 지도에 주 이름 표시',
-      '3번 틀리면 힌트 · 큰 코뮌 150개', '색 없이 경계선만 · 코뮌 290개 전부'], ask: '어디에 있을까요?', good: ['정답이에요! ⭐', '잘했어요! ⭐', '최고예요! ⭐', '완벽해요! ⭐'],
+      '3번 틀리면 힌트 · 큰 코뮌 150개', '색 없이 경계선만 · 코뮌 290개 전부 · ⏱ 문제당 20초 (주 12초)'], ask: '어디에 있을까요?', good: ['정답이에요! ⭐', '잘했어요! ⭐', '최고예요! ⭐', '완벽해요! ⭐'],
     wrong: (x, n) => `거기는 ${x}예요. 다시 해 봐요! (기회 ${n}번)`, close: (x) => `가까워요! ${x}도 같은 주에 있어요.`,
     hint1k: (l) => `힌트: ${l} 안에 있어요 — 빛나는 테두리 안을 찾아봐요!`, hint1l: (l) => `힌트: ${l}에 있어요 — 빛나는 테두리 안을 찾아봐요!`,
     hint2: '여기 있어요! 깜빡이는 칸을 눌러 봐요.', after: (x) => `거기는 ${x}예요. 힌트를 따라가 봐요!`,
+    timeUp: (n) => `시간 초과! ⏱ (기회 ${n}번)`, time: '걸린 시간', record: '신기록! 🏅', best: '최고 기록',
     again: '다시 하기', menu: '메뉴', of: '점', loading: '불러오는 중…',
     praise: (p) => p >= 90 ? '대단해요! 스웨덴 지도 박사예요! 🏆' : p >= 60 ? '잘했어요! 거의 전문가예요! 🎉' : p >= 30 ? '좋은 시작이에요 — 다시 하면 더 잘할 거예요! 💪' : '할 때마다 늘어요. 다시 해 봐요! 🌱',
     ld: ['예탈란드 (남부)', '스베알란드 (중부)', '노를란드 (북부)'] },
@@ -368,12 +380,50 @@ function beep(kind) {
 }
 
 // ---------- game ----------
+// ---------- Svår timer: per-question countdown; running out counts as a miss (X.timeout) ----------
+const TM = { limit: 0, left: 0, q: -1, total: 0, last: 0, on: false };
+const fmt = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function timerReset() { TM.left = TM.limit * 1000; TM.q = X.qnum(); }
+function timerTick(now) {
+  const dt = Math.min(250, now - (TM.last || now)); TM.last = now;
+  // the clock stops while a right answer is shown, once the target blinks, and when the tab is hidden
+  const paused = st.busy || X.hint() >= 2 || document.hidden;
+  if (TM.on && !paused) {
+    TM.total += dt; TM.left -= dt;
+    if (TM.left <= 0) {
+      const r = X.timeout();
+      beep(r === 3 || r === 4 ? 'hint' : 'bad');
+      $('#hearts').textContent = hearts();
+      if (r === 3) { setMsg(`${t('timeUp')(0).replace(/ \(.*\)$/, '')} ${hintText()}`, 'hint'); applyHint(true); }
+      else if (r === 4) { setMsg(t('hint2'), 'hint'); applyHint(true); }
+      else setMsg(t('timeUp')(X.tries() - X.wrong()), 'bad');
+      timerReset();
+    }
+  }
+  if (TM.on) {
+    const f = Math.max(0, TM.left / (TM.limit * 1000));
+    $('#tbar').style.width = (f * 100).toFixed(1) + '%';
+    $('#tsec').textContent = Math.ceil(Math.max(0, TM.left) / 1000) + ' s';
+    $('#timer').classList.toggle('low', TM.left < 5000 && !paused);
+    $('#timer').classList.toggle('paused', paused);
+    requestAnimationFrame(timerTick);
+  }
+}
+function timerStart() {
+  TM.limit = X.time_limit(st.mode, st.level); TM.total = 0; TM.last = 0;
+  $('#timer').hidden = !TM.limit;
+  const was = TM.on; TM.on = TM.limit > 0;
+  if (TM.on) { timerReset(); if (!was) requestAnimationFrame(timerTick); }
+}
+function bestKey() { return `hexgame.best.${st.mode}`; }
+
 function startGame(mode) {
-  st.mode = mode; st.busy = false; st.inGame = true;
+  st.mode = mode; st.busy = false; st.inGame = true; st.recorded = false;
   X.new_game(mode, (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0, st.level);
   $('#start').hidden = true; $('#end').hidden = true; $('#card').hidden = false;
   showQuestion('');
   draw(); showQuestion('');
+  timerStart();
 }
 function hearts() { const w = X.wrong(), h = X.hint(); return h ? '💡' : '❤️'.repeat(X.tries() - w) + '🤍'.repeat(w); }
 function progress() {
@@ -395,6 +445,7 @@ function showQuestion(msg, cls) {
     const a = document.createElement('div'); a.className = 'ask'; a.textContent = t('ask'); $('#qname').appendChild(a);
   } else { $('#ask').textContent = t('ask'); $('#qname').textContent = nm + '?'; }
   $('#hearts').textContent = hearts();
+  if (TM.on && TM.q !== X.qnum()) timerReset();
   setMsg(msg || '', cls);
   applyHint(false);
 }
@@ -441,7 +492,9 @@ function answer(i) {
   }
 }
 function finish() {
+  document.querySelectorAll('.ttime').forEach((e) => e.remove());
   const pc = X.percent();
+  const timed = TM.limit > 0; TM.on = false;
   $('#card').hidden = true;
   $('#map').classList.remove('dim'); $('#hintline').setAttribute('d', '');
   const n = pc >= 90 ? 3 : pc >= 60 ? 2 : pc >= 30 ? 1 : 0;
@@ -451,6 +504,20 @@ function finish() {
   const tag = document.createElement('div'); tag.className = 'lvtag';
   tag.textContent = `${'⭐'.repeat(st.level + 1)} ${t('lv')[st.level]} · ${st.mode === 1 ? t('playKom').replace(/^.*?(kommuner|municipalities|코뮌).*$/i, '$1') : t('playLanSub')}`;
   $('#praise').prepend(document.createElement('br')); $('#praise').prepend(tag);
+  if (timed) {
+    // record per mode: higher % wins, equal % → faster time wins
+    let best = null; try { best = JSON.parse(localStorage.getItem(bestKey())); } catch { /* none */ }
+    if (!st.recorded) {
+      st.isRecord = !best || pc > best.pct || (pc === best.pct && TM.total < best.ms);
+      if (st.isRecord) { best = { pct: pc, ms: TM.total }; try { localStorage.setItem(bestKey(), JSON.stringify(best)); } catch { /* private */ } }
+      st.recorded = true;
+    }
+    const d = document.createElement('div'); d.className = 'ttime';
+    d.textContent = `⏱ ${t('time')} ${fmt(TM.total)}`;
+    const r = document.createElement('div'); r.className = 'rec';
+    r.textContent = st.isRecord ? t('record') : `${t('best')}: ${best.pct} % · ${fmt(best.ms)}`;
+    d.appendChild(r); $('#praise').after(d);
+  }
   const ul = $('#res'); ul.innerHTML = '';
   for (let k = 0; k < 10; k++) {
     const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
@@ -499,7 +566,7 @@ function renderDiff() {
   $('#playKomSub').textContent = t('playKomSub')([50, 150, 290][st.level]);
 }
 document.querySelectorAll('#diff button').forEach((b) => (b.onclick = () => { st.level = +b.dataset.v; save(); renderDiff(); }));
-const menu = () => { $('#card').hidden = true; $('#end').hidden = true; $('#start').hidden = false; st.mode = 0; st.inGame = false; if (X) { draw(); } };
+const menu = () => { TM.on = false; $('#card').hidden = true; $('#end').hidden = true; $('#start').hidden = false; st.mode = 0; st.inGame = false; if (X) { draw(); } };
 $('#home').onclick = menu; $('#menu').onclick = menu;
 $('#again').onclick = () => startGame(st.mode);
 $('#playLan').onclick = () => startGame(0);
@@ -507,7 +574,7 @@ $('#playKom').onclick = () => startGame(1);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(); });
 
 applyLang();
-loadWasm().then(() => { draw(); window.__hexgame = { st, X: () => X, answer }; })
+loadWasm().then(() => { draw(); window.__hexgame = { st, X: () => X, answer, TM }; })
   .catch((e) => { $('#start .box').insertAdjacentHTML('beforeend', `<p class="err">${String(e.message).replace(/</g, '&lt;')}</p>`); });
 })();
 </script>
