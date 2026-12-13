@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HexGame — Sverigekartan</title>
+<meta name="description" content="Lär dig Sveriges län och kommuner på en hexagonkarta — ett kartspel för barn. Svenska, English, 한국어.">
+<style>
+:root {
+  --bg: #0d1424; --panel: #16213a; --panel2: #1d2b4a; --ink: #f3f6ff; --dim: #93a3c7;
+  --gold: #ffd166; --good: #3ddc84; --bad: #ff5d73; --glow: #fff36b; --edge: #0b1020;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 50% 0%, #1b2a52 0%, var(--bg) 60%); color: var(--ink);
+  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; flex-wrap: wrap; }
+.logo { font-weight: 900; font-size: 20px; letter-spacing: .5px; }
+.logo b { color: var(--gold); }
+.spacer { flex: 1; }
+.seg { display: inline-flex; background: var(--panel); border-radius: 999px; padding: 3px; }
+.seg button { background: none; padding: 5px 11px; border-radius: 999px; font-weight: 700; color: var(--dim); }
+.seg button.on { background: var(--gold); color: #1a1a2e; }
+.icon { background: var(--panel); border-radius: 999px; width: 36px; height: 36px; font-size: 17px; }
+main { flex: 1; position: relative; min-height: 0; }
+svg#map { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tile { stroke: none; cursor: pointer; transition: filter .15s, opacity .25s; }
+.tile:hover { filter: brightness(1.25) saturate(1.1); }
+.thin { fill: none; stroke: rgba(11, 16, 32, .55); stroke-width: .6; pointer-events: none; }
+.thick { fill: none; stroke: var(--edge); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; }
+.lanmode .thick { stroke-width: 2.6; }
+.dim .tile:not(.hin) { opacity: .28; }
+.hintline { fill: none; stroke: var(--glow); stroke-width: 3; stroke-linecap: round; pointer-events: none;
+  filter: drop-shadow(0 0 3px var(--glow)); animation: glow 1s ease-in-out infinite alternate; }
+@keyframes glow { from { stroke-opacity: .55; } to { stroke-opacity: 1; } }
+.tile.done { fill: var(--good) !important; }
+.tile.miss { animation: miss .45s; }
+@keyframes miss { 0%, 100% { fill-opacity: 1; } 40% { fill: var(--bad); } }
+.tile.reveal { animation: reveal .6s ease-in-out infinite alternate; }
+@keyframes reveal { from { fill: #fff; } to { fill: var(--gold); } }
+.lbl { font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #0d1424; pointer-events: none;
+  paint-order: stroke; stroke: rgba(255, 255, 255, .75); stroke-width: .8px; }
+.lanname { font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #fff; opacity: .85; pointer-events: none;
+  paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: 1.2px; }
+/* question card */
+.card { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: min(560px, calc(100% - 20px));
+  background: rgba(22, 33, 58, .94); border: 2px solid #2c3d66; border-radius: 18px; padding: 10px 14px 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); text-align: center; backdrop-filter: blur(4px); }
+.prog { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
+.prog i { width: 22px; height: 8px; border-radius: 4px; background: #2c3d66; }
+.prog i.now { background: var(--gold); }
+.prog i.p10 { background: var(--good); } .prog i.p7 { background: #a3e635; } .prog i.p4 { background: #facc15; }
+.prog i.p2, .prog i.p1 { background: #fb923c; }
+.ask { font-size: 15px; color: var(--dim); }
+.name { font-size: clamp(24px, 6vw, 36px); font-weight: 900; color: var(--gold); line-height: 1.15; text-shadow: 0 2px 0 #00000066; }
+.hearts { font-size: 18px; letter-spacing: 3px; margin-top: 2px; min-height: 24px; }
+.msg { min-height: 22px; font-weight: 700; margin-top: 4px; }
+.msg.good { color: var(--good); } .msg.bad { color: var(--bad); } .msg.hint { color: var(--glow); }
+/* zoom buttons */
+.zoom { position: absolute; right: 10px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button { width: 42px; height: 42px; border-radius: 12px; background: var(--panel2); font-size: 22px; font-weight: 800; }
+/* overlays */
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 12, 24, .72); padding: 16px; }
+.overlay[hidden] { display: none; }
+.box { background: var(--panel); border: 2px solid #2c3d66; border-radius: 22px; padding: 20px 22px; width: min(460px, 100%);
+  text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .55); max-height: 100%; overflow: auto; }
+.box h1 { margin: 0 0 4px; font-size: 28px; }
+.box p { color: var(--dim); margin: 6px 0 14px; }
+.big { display: block; width: 100%; padding: 14px; margin: 10px 0; border-radius: 16px; font-size: 20px; font-weight: 900;
+  background: linear-gradient(180deg, #ffe08a, #ffb703); color: #1a1a2e; box-shadow: 0 5px 0 #c77d00; }
+.big.alt { background: linear-gradient(180deg, #7ee8fa, #3aa3ff); box-shadow: 0 5px 0 #1f5fa8; }
+.big:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77d00; }
+.big small { display: block; font-size: 13px; font-weight: 600; opacity: .8; }
+.check { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--dim); font-size: 14px; margin-top: 6px; }
+.stars { font-size: 46px; letter-spacing: 6px; margin: 4px 0; }
+.stars .off { filter: grayscale(1) brightness(.4); }
+.pct { font-size: 54px; font-weight: 900; color: var(--gold); line-height: 1; }
+.res { list-style: none; padding: 0; margin: 12px 0; text-align: left; font-size: 15px; }
+.res li { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 8px; }
+.res li:nth-child(odd) { background: #1d2b4a; }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall 1.8s linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.err { color: var(--bad); padding: 20px; }
+@media (max-width: 520px) { .logo { font-size: 17px; } header { gap: 6px; padding: 6px 8px; } .seg button { padding: 4px 8px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Hex<b>Game</b> 🇸🇪</div>
+  <div class="spacer"></div>
+  <div class="seg" id="lang"><button data-l="sv">SV</button><button data-l="en">EN</button><button data-l="ko">한</button></div>
+  <button class="icon" id="sound" title="Ljud">🔊</button>
+  <button class="icon" id="home" title="Meny">🏠</button>
+</header>
+<main id="main">
+  <svg id="map" aria-label="Sverigekarta"></svg>
+  <div class="card" id="card" hidden>
+    <div class="prog" id="prog"></div>
+    <div class="ask" id="ask"></div>
+    <div class="name" id="qname"></div>
+    <div class="hearts" id="hearts"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="zoom"><button id="zin" aria-label="+">+</button><button id="zout" aria-label="−">−</button><button id="zfit" aria-label="fit">⤢</button></div>
+  <div class="overlay" id="start">
+    <div class="box">
+      <h1 data-t="title"></h1>
+      <p data-t="intro"></p>
+      <button class="big" id="playLan"><span data-t="playLan"></span><small data-t="playLanSub"></small></button>
+      <button class="big alt" id="playKom"><span data-t="playKom"></span><small data-t="playKomSub"></small></button>
+      <label class="check"><input type="checkbox" id="showLan"> <span data-t="showLan"></span></label>
+    </div>
+  </div>
+  <div class="overlay" id="end" hidden>
+    <div class="box">
+      <div class="stars" id="stars"></div>
+      <div class="pct" id="pct"></div>
+      <p id="praise"></p>
+      <ul class="res" id="res"></ul>
+      <button class="big" id="again"></button>
+      <button class="big alt" id="menu"></button>
+    </div>
+  </div>
+  <div class="confetti" id="confetti"></div>
+</main>
+<script>
+window.__errs = []; addEventListener('error', (e) => window.__errs.push(e.message));
+(() => {
+'use strict';
+// ---------- texts ----------
+const T = {
+  sv: { title: 'Sverigekartan', intro: 'Hitta rätt ruta på kartan! 10 frågor per omgång. Du har 3 försök — sedan får du en ledtråd.',
+    playLan: 'Spela med län', playLanSub: '21 län', playKom: 'Spela med kommuner', playKomSub: '290 kommuner — länsgränser syns',
+    showLan: 'Visa länsnamn på kartan', ask: 'Var ligger …', good: ['Rätt! ⭐', 'Snyggt! ⭐', 'Jättebra! ⭐', 'Perfekt! ⭐'],
+    wrong: (x, n) => `Det där är ${x}. Försök igen! (${n} kvar)`, close: (x) => `Nära! ${x} ligger i rätt län.`,
+    hint1k: (l) => `Ledtråd: den ligger i ${l} — leta innanför den lysande kanten!`, hint1l: (l) => `Ledtråd: det ligger i ${l} — leta innanför den lysande kanten!`,
+    hint2: 'Här är den! Tryck på rutan som blinkar.', after: (x) => `Det där är ${x}. Följ ledtråden!`,
+    again: 'Spela igen', menu: 'Meny', of: 'poäng', loading: 'Laddar…',
+    praise: (p) => p >= 90 ? 'Fantastiskt! Du kan Sverigekartan! 🏆' : p >= 60 ? 'Bra jobbat! Snart är du expert! 🎉' : p >= 30 ? 'Bra början — spela igen så lär du dig mer! 💪' : 'Varje omgång gör dig bättre. Försök igen! 🌱',
+    ld: ['Götaland', 'Svealand', 'Norrland'] },
+  en: { title: 'Map of Sweden', intro: 'Find the right tile on the map! 10 questions per round. You get 3 tries — then a hint.',
+    playLan: 'Play with counties', playLanSub: '21 län (counties)', playKom: 'Play with municipalities', playKomSub: '290 kommuner — county borders shown',
+    showLan: 'Show county names on the map', ask: 'Where is …', good: ['Correct! ⭐', 'Nice! ⭐', 'Great job! ⭐', 'Perfect! ⭐'],
+    wrong: (x, n) => `That's ${x}. Try again! (${n} left)`, close: (x) => `Close! ${x} is in the right county.`,
+    hint1k: (l) => `Hint: it's in ${l} — look inside the glowing outline!`, hint1l: (l) => `Hint: it's in ${l} — look inside the glowing outline!`,
+    hint2: 'Here it is! Tap the blinking tile.', after: (x) => `That's ${x}. Follow the hint!`,
+    again: 'Play again', menu: 'Menu', of: 'points', loading: 'Loading…',
+    praise: (p) => p >= 90 ? 'Amazing! You know the map of Sweden! 🏆' : p >= 60 ? 'Well done! Almost an expert! 🎉' : p >= 30 ? 'Good start — play again to learn more! 💪' : 'Every round makes you better. Try again! 🌱',
+    ld: ['Götaland (south)', 'Svealand (middle)', 'Norrland (north)'] },
+  ko: { title: '스웨덴 지도 퀴즈', intro: '지도에서 맞는 칸을 찾아보세요! 한 판에 10문제예요. 기회는 3번 — 그다음엔 힌트를 줘요.',
+    playLan: '주(Län)로 하기', playLanSub: '21개 주', playKom: '코뮌(Kommun)으로 하기', playKomSub: '290개 코뮌 — 주 경계선이 보여요',
+    showLan: '지도에 주 이름 보이기', ask: '어디에 있을까요?', good: ['정답이에요! ⭐', '잘했어요! ⭐', '최고예요! ⭐', '완벽해요! ⭐'],
+    wrong: (x, n) => `거기는 ${x}예요. 다시 해 봐요! (기회 ${n}번)`, close: (x) => `가까워요! ${x}도 같은 주에 있어요.`,
+    hint1k: (l) => `힌트: ${l} 안에 있어요 — 빛나는 테두리 안을 찾아봐요!`, hint1l: (l) => `힌트: ${l}에 있어요 — 빛나는 테두리 안을 찾아봐요!`,
+    hint2: '여기 있어요! 깜빡이는 칸을 눌러 봐요.', after: (x) => `거기는 ${x}예요. 힌트를 따라가 봐요!`,
+    again: '다시 하기', menu: '메뉴', of: '점', loading: '불러오는 중…',
+    praise: (p) => p >= 90 ? '대단해요! 스웨덴 지도 박사예요! 🏆' : p >= 60 ? '잘했어요! 거의 전문가예요! 🎉' : p >= 30 ? '좋은 시작이에요 — 다시 하면 더 잘할 거예요! 💪' : '할 때마다 늘어요. 다시 해 봐요! 🌱',
+    ld: ['예탈란드 (남부)', '스베알란드 (중부)', '노를란드 (북부)'] },
+};
+// game palette: 21 bright county colours, ordered so neighbouring counties differ
+const PAL = ['#ff6b6b', '#4ecdc4', '#ffd93d', '#6bcb77', '#4d96ff', '#ff9f1c', '#c77dff', '#2ec4b6', '#ff70a6', '#9ef01a',
+  '#70d6ff', '#ffbe0b', '#f15bb5', '#00bbf9', '#fee440', '#8338ec', '#06d6a0', '#fb5607', '#3a86ff', '#e9ff70', '#ff99c8'];
+// lighten (k > 0) or darken (k < 0) a #rrggbb colour
+const shade = (h, k) => '#' + [1, 3, 5].map((o) => {
+  const v = parseInt(h.slice(o, o + 2), 16), w = k > 0 ? v + (255 - v) * k : v * (1 + k);
+  return Math.round(w).toString(16).padStart(2, '0');
+}).join('');
+
+const $ = (s) => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const S3 = Math.sqrt(3);
+const prefs = (() => { try { return JSON.parse(localStorage.getItem('hexgame')) || {}; } catch { return {}; } })();
+const st = { lang: prefs.lang || (navigator.language || 'sv').slice(0, 2), sound: prefs.sound !== false, showLan: !!prefs.showLan,
+  mode: 0, maps: [], vb: null, home: null, busy: false };
+if (!T[st.lang]) st.lang = 'sv';
+const t = (k) => T[st.lang][k];
+const save = () => { try { localStorage.setItem('hexgame', JSON.stringify({ lang: st.lang, sound: st.sound, showLan: st.showLan })); } catch { /* private mode */ } };
+
+// ---------- wasm ----------
+let X;
+async function loadWasm() {
+  const r = await fetch('hexgame.wasm');
+  if (!r.ok) throw new Error('hexgame.wasm: HTTP ' + r.status);
+  const { instance } = await WebAssembly.instantiate(await r.arrayBuffer(), {});
+  X = instance.exports;
+  for (const m of [0, 1]) {
+    const n = X.map_json(m); // may grow memory: read the buffer after the call
+    st.maps[m] = JSON.parse(new TextDecoder().decode(new Uint8Array(X.memory.buffer, X.out_ptr(), n)));
+  }
+}
+
+// ---------- names ----------
+const lanName = (i) => { const l = st.maps[0].lans[i]; return l[st.lang] || l.sv; };
+const tileName = (m, i) => { const u = st.maps[m].tiles[i]; return m === 1 ? u.sv : (u[st.lang] || u.sv); };
+
+// ---------- map drawing ----------
+const R = 10; // hex radius in map units
+const ctr = (u) => [R * S3 * (u.q + u.r / 2), R * 1.5 * u.r];
+const corner = (x, y, k) => { const a = (Math.PI / 180) * (60 * k - 30); return [x + R * Math.cos(a), y + R * Math.sin(a)]; };
+const hexPts = (x, y) => Array.from({ length: 6 }, (_, k) => corner(x, y, k).map((v) => v.toFixed(2)).join(',')).join(' ');
+function edgePath(tiles, maskOf) {
+  let d = '';
+  for (const u of tiles) {
+    const m = maskOf(u); if (!m) continue;
+    const [x, y] = ctr(u);
+    for (let k = 0; k < 6; k++) if (m & (1 << k)) {
+      const a = corner(x, y, k), b = corner(x, y, k + 1);
+      d += `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+    }
+  }
+  return d;
+}
+const tileEls = [];
+function draw() {
+  const svg = $('#map'), M = st.maps[st.mode], tiles = M.tiles;
+  svg.innerHTML = ''; tileEls.length = 0;
+  svg.classList.toggle('lanmode', st.mode === 0);
+  const g = el('g', { id: 'world' }), gt = el('g'), lab = el('g', { id: 'labels' });
+  tiles.forEach((u, i) => {
+    const [x, y] = ctr(u);
+    // kommun: county colour with a small per-kommun lightness step so neighbours can be told apart
+    const col = st.mode === 1 ? shade(PAL[u.lan % PAL.length], ((i * 37) % 5 - 2) * 0.07) : PAL[u.lan % PAL.length];
+    const p = el('polygon', { points: hexPts(x, y), class: 'tile', fill: col, 'data-i': i });
+    gt.appendChild(p); tileEls.push(p);
+  });
+  g.appendChild(gt);
+  if (st.mode === 1) g.appendChild(el('path', { class: 'thin', d: edgePath(tiles, (u) => u.n) }));
+  g.appendChild(el('path', { class: 'thick', d: edgePath(tiles, (u) => u.b) }));
+  g.appendChild(el('path', { class: 'hintline', id: 'hintline', d: '' }));
+  if (st.mode === 1 && st.showLan) {
+    // county names at the mean position of their kommuner
+    const acc = {};
+    tiles.forEach((u) => { const [x, y] = ctr(u); const a = (acc[u.lan] ||= [0, 0, 0]); a[0] += x; a[1] += y; a[2]++; });
+    for (const [l, [sx, sy, n]] of Object.entries(acc)) {
+      const tx = el('text', { x: sx / n, y: sy / n, class: 'lanname', 'font-size': 6.5 });
+      tx.textContent = lanName(+l).replace(/s? län$/, '').replace(/ County$/, '').replace(/ 주$/, '');
+      lab.appendChild(tx);
+    }
+  }
+  g.appendChild(lab);
+  svg.appendChild(g);
+  stopAnim(); fitHome(); setVB(st.home.slice());
+}
+// Home view: the whole map inside the part of the screen below the question card.
+function fitHome() {
+  const tiles = st.maps[st.mode].tiles, r = $('#map').getBoundingClientRect();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const u of tiles) { const [x, y] = ctr(u); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  x0 -= R * 1.2; x1 += R * 1.2; y0 -= R * 1.2; y1 += R * 1.2;
+  const card = $('#card'), top = card.hidden ? 8 : Math.max(8, card.getBoundingClientRect().bottom - r.top + 6);
+  const W = Math.max(50, r.width - 16), H = Math.max(50, r.height - top - 8);
+  const s = Math.max((x1 - x0) / W, (y1 - y0) / H);
+  const w = r.width * s, h = r.height * s;
+  st.home = [(x0 + x1) / 2 - w / 2, y0 - (top + (H - (y1 - y0) / s) / 2) * s, w, h];
+}
+addEventListener('resize', () => { if (st.maps.length) { fitHome(); setVB(st.home.slice()); } });
+function label(i, cls = 'lbl') {
+  const u = st.maps[st.mode].tiles[i], [x, y] = ctr(u);
+  const name = tileName(st.mode, i);
+  const words = st.mode === 0 ? name.split(' ') : [name];
+  const fs = st.mode === 0 ? 3.6 : Math.min(4.2, 17 / Math.max(4, name.length) * 1.6);
+  const tx = el('text', { x, y: y - (words.length - 1) * fs * 0.55, class: cls, 'font-size': fs.toFixed(2) });
+  words.forEach((w, k) => { const s = el('tspan', { x, dy: k ? fs * 1.1 : 0 }); s.textContent = w; tx.appendChild(s); });
+  $('#labels').appendChild(tx);
+}
+
+// ---------- view: zoom / pan ----------
+function setVB(v) { st.vb = v; $('#map').setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' ')); }
+let animId = 0; // a running view animation stops as soon as the user zooms/pans or the map is redrawn
+const stopAnim = () => animId++;
+function animateVB(to, ms = 600) {
+  const from = st.vb.slice(), t0 = performance.now(), my = ++animId;
+  const step = (now) => {
+    if (my !== animId) return;
+    const k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    setVB(from.map((v, i) => v + (to[i] - v) * e));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function zoomAt(f, cx, cy) {
+  stopAnim();
+  const [x, y, w, h] = st.vb, nw = Math.min(st.home[2] * 1.5, Math.max(st.home[2] / 12, w * f)), k = nw / w;
+  setVB([cx - (cx - x) * k, cy - (cy - y) * k, nw, h * k]);
+}
+function toMap(px, py) {
+  const r = $('#map').getBoundingClientRect(), [x, y, w, h] = st.vb;
+  const s = Math.max(w / r.width, h / r.height), ox = x + w / 2 - (r.width * s) / 2, oy = y + h / 2 - (r.height * s) / 2;
+  return [ox + (px - r.left) * s, oy + (py - r.top) * s, s];
+}
+function zoomToTiles(idx) {
+  const M = st.maps[st.mode];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const i of idx) { const [x, y] = ctr(M.tiles[i]); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = R * 3, w = Math.max(x1 - x0 + 2 * pad, st.home[2] / 4), h = Math.max(y1 - y0 + 2 * pad, st.home[3] / 4);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 - h * 0.12;
+  animateVB([cx - w / 2, cy - h / 2, w, h * 1.3]);
+}
+(() => {
+  const svg = $('#map'), pts = new Map();
+  let down = null, moved = false, pinch = null;
+  svg.addEventListener('wheel', (e) => { e.preventDefault(); const [mx, my] = toMap(e.clientX, e.clientY); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, mx, my); }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => {
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { down = [e.clientX, e.clientY, st.vb.slice()]; moved = false; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: st.vb.slice() }; moved = true; }
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      setVB(pinch.vb.slice()); const [mx, my] = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoomAt(pinch.d / d, mx, my);
+      return;
+    }
+    if (!down) return;
+    const dx = e.clientX - down[0], dy = e.clientY - down[1];
+    if (!moved && Math.hypot(dx, dy) < 7) return;
+    moved = true; stopAnim();
+    const s = toMap(0, 0)[2];
+    setVB([down[2][0] - dx * s, down[2][1] - dy * s, down[2][2], down[2][3]]);
+  });
+  const up = (e) => {
+    const wasTap = down && !moved && pts.size === 1;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) down = null;
+    if (wasTap && e.type === 'pointerup') {
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      if (hit && hit.dataset && hit.dataset.i != null) answer(+hit.dataset.i);
+    }
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', (e) => { pts.delete(e.pointerId); if (!pts.size) down = null; });
+  $('#zin').onclick = () => zoomAt(1 / 1.4, st.vb[0] + st.vb[2] / 2, st.vb[1] + st.vb[3] / 2);
+  $('#zout').onclick = () => zoomAt(1.4, st.vb[0] + st.vb[2] / 2, st.vb[1] + st.vb[3] / 2);
+  $('#zfit').onclick = () => animateVB(st.home.slice());
+})();
+
+// ---------- sound (tiny WebAudio beeps) ----------
+let AC;
+function beep(kind) {
+  if (!st.sound) return;
+  try {
+    AC ||= new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { good: [660, 880, 1320], bad: [220, 180], hint: [520, 620], end: [523, 659, 784, 1047] }[kind];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + i * 0.09;
+      o.type = kind === 'bad' ? 'square' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0 + 0.18);
+    });
+  } catch { /* no audio */ }
+}
+
+// ---------- game ----------
+function startGame(mode) {
+  st.mode = mode; st.busy = false;
+  X.new_game(mode, (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0);
+  $('#start').hidden = true; $('#end').hidden = true; $('#card').hidden = false;
+  showQuestion('');
+  draw(); showQuestion('');
+}
+function hearts() { const w = X.wrong(), h = X.hint(); return h ? '💡' : '❤️'.repeat(3 - w) + '🤍'.repeat(w); }
+function progress() {
+  const p = $('#prog'); p.innerHTML = '';
+  for (let k = 0; k < 10; k++) {
+    const i = document.createElement('i');
+    if (k < X.qnum()) i.className = 'p' + X.q_points(k); else if (k === X.qnum()) i.className = 'now';
+    p.appendChild(i);
+  }
+}
+function setMsg(text, cls = '') { const m = $('#msg'); m.textContent = text; m.className = 'msg ' + cls; }
+function showQuestion(msg, cls) {
+  const tg = X.target();
+  progress();
+  if (tg < 0) return finish();
+  const nm = tileName(st.mode, tg);
+  if (st.lang === 'ko') { // Korean word order: “<name>” then “어디에 있을까요?”
+    $('#ask').textContent = ''; $('#qname').textContent = nm;
+    const a = document.createElement('div'); a.className = 'ask'; a.textContent = t('ask'); $('#qname').appendChild(a);
+  } else { $('#ask').textContent = t('ask'); $('#qname').textContent = nm + '?'; }
+  $('#hearts').textContent = hearts();
+  setMsg(msg || '', cls);
+  applyHint(false);
+}
+function applyHint(zoom) {
+  const h = X.hint(), svg = $('#map');
+  svg.classList.toggle('dim', h >= 1);
+  const M = st.maps[st.mode], inside = [];
+  tileEls.forEach((p, i) => { const on = h >= 1 && X.in_hint(i) === 1; p.classList.toggle('hin', on); if (on) inside.push(i); p.classList.remove('reveal'); });
+  $('#hintline').setAttribute('d', h >= 1 ? edgePath(inside.map((i) => M.tiles[i]), (u) => u.b) : '');
+  if (h >= 2) tileEls[X.target()].classList.add('reveal');
+  if (zoom && h === 1 && st.mode === 1) zoomToTiles(inside);
+  if (zoom && h === 2 && st.mode === 1) zoomToTiles([X.target(), ...inside]);
+}
+function hintText() {
+  const tg = X.target(), M = st.maps[st.mode];
+  return st.mode === 1 ? t('hint1k')(lanName(M.tiles[tg].lan)) : t('hint1l')(t('ld')[M.tiles[tg].g]);
+}
+function answer(i) {
+  if (st.busy || X.target() < 0 || $('#card').hidden) return;
+  const r = X.click(i);
+  const name = tileName(st.mode, i);
+  if (r === 1) {
+    beep('good');
+    const p = tileEls[i]; p.classList.add('done'); p.classList.remove('reveal');
+    label(i);
+    const g = t('good'); setMsg(g[Math.floor(Math.random() * g.length)], 'good');
+    $('#hearts').textContent = '⭐'.repeat(Math.max(1, Math.round(X.q_points(X.qnum() - 1) / 3.4)));
+    st.busy = true;
+    setTimeout(() => { st.busy = false; $('#map').classList.remove('dim'); $('#hintline').setAttribute('d', ''); showQuestion(''); }, 1100);
+    return;
+  }
+  // wrong
+  const p = tileEls[i]; p.classList.remove('miss'); void p.getBBox(); p.classList.add('miss');
+  $('#hearts').textContent = hearts();
+  if (r === 3) { beep('hint'); setMsg(`${t('wrong')(name, 0).replace(/ \(.*\)$/, '')} ${hintText()}`, 'hint'); applyHint(true); }
+  else if (r === 4) { beep('hint'); setMsg(t('hint2'), 'hint'); applyHint(true); }
+  else {
+    beep('bad');
+    const h = X.hint();
+    if (h === 2) setMsg(t('hint2'), 'hint');
+    else if (h === 1) setMsg(t('after')(name) + ' ' + hintText(), 'hint');
+    else if (r === 2) setMsg(t('close')(name), 'bad');
+    else setMsg(t('wrong')(name, 3 - X.wrong()), 'bad');
+  }
+}
+function finish() {
+  const pc = X.percent();
+  $('#card').hidden = true;
+  $('#map').classList.remove('dim'); $('#hintline').setAttribute('d', '');
+  const n = pc >= 90 ? 3 : pc >= 60 ? 2 : pc >= 30 ? 1 : 0;
+  $('#stars').innerHTML = [0, 1, 2].map((k) => `<span class="${k < n ? '' : 'off'}">⭐</span>`).join('');
+  $('#pct').textContent = pc + ' %';
+  $('#praise').textContent = t('praise')(pc);
+  const ul = $('#res'); ul.innerHTML = '';
+  for (let k = 0; k < 10; k++) {
+    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = `${k + 1}. ${tileName(st.mode, X.q_target(k))}`; b.textContent = `${X.q_points(k)} / 10`;
+    li.append(a, b); ul.appendChild(li);
+  }
+  $('#again').textContent = t('again'); $('#menu').textContent = t('menu');
+  $('#end').hidden = false;
+  fitHome(); animateVB(st.home.slice());
+  beep('end');
+  if (n >= 2) confetti();
+}
+function confetti() {
+  const c = $('#confetti'); c.innerHTML = '';
+  for (let k = 0; k < 70; k++) {
+    const i = document.createElement('i');
+    i.style.left = Math.random() * 100 + '%'; i.style.background = PAL[k % PAL.length];
+    i.style.animationDelay = Math.random() * 0.7 + 's'; i.style.animationDuration = 1.4 + Math.random() * 1.2 + 's';
+    c.appendChild(i);
+  }
+  setTimeout(() => (c.innerHTML = ''), 3500);
+}
+
+// ---------- language / menus ----------
+function applyLang() {
+  document.documentElement.lang = st.lang;
+  document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = t(e.dataset.t)));
+  document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === st.lang));
+  document.title = 'HexGame — ' + t('title');
+  if (!X) return;
+  if (!$('#card').hidden && X.target() >= 0) {
+    // redraw labels in the new language and re-ask
+    draw(); for (let k = 0; k < X.qnum(); k++) { tileEls[X.q_target(k)].classList.add('done'); label(X.q_target(k)); }
+    showQuestion(''); applyHint(false);
+  } else if (!$('#end').hidden) finish();
+}
+document.querySelectorAll('#lang button').forEach((b) => (b.onclick = () => { st.lang = b.dataset.l; save(); applyLang(); }));
+$('#sound').onclick = () => { st.sound = !st.sound; save(); $('#sound').textContent = st.sound ? '🔊' : '🔇'; };
+$('#sound').textContent = st.sound ? '🔊' : '🔇';
+$('#showLan').checked = st.showLan;
+$('#showLan').onchange = (e) => { st.showLan = e.target.checked; save(); };
+const menu = () => { $('#card').hidden = true; $('#end').hidden = true; $('#start').hidden = false; st.mode = 0; if (X) { draw(); } };
+$('#home').onclick = menu; $('#menu').onclick = menu;
+$('#again').onclick = () => startGame(st.mode);
+$('#playLan').onclick = () => startGame(0);
+$('#playKom').onclick = () => startGame(1);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(); });
+
+applyLang();
+loadWasm().then(() => { draw(); window.__hexgame = { st, X: () => X, answer }; })
+  .catch((e) => { $('#start .box').insertAdjacentHTML('beforeend', `<p class="err">${String(e.message).replace(/</g, '&lt;')}</p>`); });
+})();
+</script>
+</body>
+</html>
